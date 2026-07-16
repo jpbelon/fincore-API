@@ -1,5 +1,6 @@
 package com.jpbelon.fincore_api;
 
+import com.jpbelon.fincore_api.domain.Account;
 import com.jpbelon.fincore_api.domain.Customer;
 
 public class Main {
@@ -10,10 +11,15 @@ public class Main {
                 "joao@email.com"
         );
 
-        System.out.println(customer);
+        Account account = new Account(
+                1L,
+                "0001",
+                customer
+        );
 
-        System.out.println("Customer ID: " + customer.getId());
         System.out.println("Customer name: " + customer.getName());
-        System.out.println("Customer email: " + customer.getEmail());
+        System.out.println("Account number: " + account.getAccountNumber());
+        System.out.println("Balance: " + account.getBalance());
+        System.out.println("Account owner: " + account.getCustomer().getName());
     }
 }
