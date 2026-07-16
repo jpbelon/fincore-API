@@ -2,6 +2,8 @@ package com.jpbelon.fincore_api;
 
 import com.jpbelon.fincore_api.domain.Account;
 import com.jpbelon.fincore_api.domain.Customer;
+import com.jpbelon.fincore_api.exception.InsufficientBalanceException;
+import com.jpbelon.fincore_api.exception.InvalidAmountException;
 
 import java.math.BigDecimal;
 
@@ -19,18 +21,23 @@ public class Main {
                 customer
         );
 
-        System.out.println("Initial balance: " + account.getBalance());
+        try {
+            account.deposit(new BigDecimal("1000.00"));
 
-        boolean depositCompleted =
-                account.deposit(new BigDecimal("1000.00"));
+            System.out.println(
+                    "Balance after deposit: " + account.getBalance()
+            );
 
-        System.out.println("Deposit completed: " + depositCompleted);
-        System.out.println("Balance after deposit: " + account.getBalance());
+            account.withdraw(new BigDecimal("300.00"));
 
-        boolean withdrawalCompleted =
-                account.withdraw(new BigDecimal("300.00"));
+            System.out.println(
+                    "Balance after withdrawal: " + account.getBalance()
+            );
 
-        System.out.println("Withdrawal completed: " + withdrawalCompleted);
-        System.out.println("Balance after withdrawal: " + account.getBalance());
+        } catch (InvalidAmountException |
+                 InsufficientBalanceException exception) {
+
+            System.out.println("Operation failed: " + exception.getMessage());
+        }
     }
 }

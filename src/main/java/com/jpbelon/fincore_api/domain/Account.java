@@ -1,5 +1,8 @@
 package com.jpbelon.fincore_api.domain;
 
+import com.jpbelon.fincore_api.exception.InsufficientBalanceException;
+import com.jpbelon.fincore_api.exception.InvalidAmountException;
+
 import java.math.BigDecimal;
 
 public class Account {
@@ -16,26 +19,30 @@ public class Account {
         this.customer = customer;
     }
 
-    public boolean deposit(BigDecimal amount) {
-        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
-            return false;
-        }
+    public void deposit(BigDecimal amount) {
+        validateAmount(amount);
 
         balance = balance.add(amount);
-        return true;
     }
 
-    public boolean withdraw(BigDecimal amount) {
-        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
-            return false;
-        }
+    public void withdraw(BigDecimal amount) {
+        validateAmount(amount);
 
         if (amount.compareTo(balance) > 0) {
-            return false;
+            throw new InsufficientBalanceException(
+                    "Insufficient balance to complete the withdrawal."
+            );
         }
 
         balance = balance.subtract(amount);
-        return true;
+    }
+
+    private void validateAmount(BigDecimal amount) {
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new InvalidAmountException(
+                    "Amount must be greater than zero."
+            );
+        }
     }
 
     public Long getId() {
