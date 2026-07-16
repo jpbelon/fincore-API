@@ -1,4 +1,4 @@
-package com.jpbelon.fincore_api;
+package com.jpbelon.fincore;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

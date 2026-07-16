@@ -1,9 +1,9 @@
-package com.jpbelon.fincore_api;
+package com.jpbelon.fincore;
 
-import com.jpbelon.fincore_api.domain.Account;
-import com.jpbelon.fincore_api.domain.Customer;
-import com.jpbelon.fincore_api.exception.InsufficientBalanceException;
-import com.jpbelon.fincore_api.exception.InvalidAmountException;
+import com.jpbelon.fincore.domain.Account;
+import com.jpbelon.fincore.domain.Customer;
+import com.jpbelon.fincore.exception.InsufficientBalanceException;
+import com.jpbelon.fincore.exception.InvalidAmountException;
 
 import java.math.BigDecimal;
 
@@ -34,15 +34,12 @@ public class Main {
         );
 
         try {
-            sourceAccount.deposit(new BigDecimal("1000.00"));
-            destinationAccount.deposit(new BigDecimal("500.00"));
-
-            System.out.println("Balances before transfer:");
-            System.out.println(
-                    "Source account: " + sourceAccount.getBalance()
+            sourceAccount.deposit(
+                    new BigDecimal("1000.00")
             );
-            System.out.println(
-                    "Destination account: " + destinationAccount.getBalance()
+
+            sourceAccount.withdraw(
+                    new BigDecimal("200.00")
             );
 
             sourceAccount.transferTo(
@@ -51,13 +48,10 @@ public class Main {
             );
 
             System.out.println();
-            System.out.println("Balances after transfer:");
-            System.out.println(
-                    "Source account: " + sourceAccount.getBalance()
-            );
-            System.out.println(
-                    "Destination account: " + destinationAccount.getBalance()
-            );
+            sourceAccount.showStatement();
+
+            System.out.println();
+            destinationAccount.showStatement();
 
         } catch (InvalidAmountException |
                  InsufficientBalanceException |

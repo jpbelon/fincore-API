@@ -1,4 +1,4 @@
-package com.jpbelon.fincore_api.domain;
+package com.jpbelon.fincore.domain;
 
 public class Customer {
 

@@ -1,4 +1,4 @@
-package com.jpbelon.fincore_api.exception;
+package com.jpbelon.fincore.exception;
 
 public class InvalidAmountException extends RuntimeException {
 
