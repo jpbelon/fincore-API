@@ -9,35 +9,63 @@ import java.math.BigDecimal;
 
 public class Main {
     public static void main(String[] args) {
-        Customer customer = new Customer(
+        Customer firstCustomer = new Customer(
                 1L,
                 "Joao Belon",
                 "joao@email.com"
         );
 
-        Account account = new Account(
+        Customer secondCustomer = new Customer(
+                2L,
+                "Maria Silva",
+                "maria@email.com"
+        );
+
+        Account sourceAccount = new Account(
                 1L,
                 "0001",
-                customer
+                firstCustomer
+        );
+
+        Account destinationAccount = new Account(
+                2L,
+                "0002",
+                secondCustomer
         );
 
         try {
-            account.deposit(new BigDecimal("1000.00"));
+            sourceAccount.deposit(new BigDecimal("1000.00"));
+            destinationAccount.deposit(new BigDecimal("500.00"));
 
+            System.out.println("Balances before transfer:");
             System.out.println(
-                    "Balance after deposit: " + account.getBalance()
+                    "Source account: " + sourceAccount.getBalance()
+            );
+            System.out.println(
+                    "Destination account: " + destinationAccount.getBalance()
             );
 
-            account.withdraw(new BigDecimal("300.00"));
+            sourceAccount.transferTo(
+                    destinationAccount,
+                    new BigDecimal("300.00")
+            );
 
+            System.out.println();
+            System.out.println("Balances after transfer:");
             System.out.println(
-                    "Balance after withdrawal: " + account.getBalance()
+                    "Source account: " + sourceAccount.getBalance()
+            );
+            System.out.println(
+                    "Destination account: " + destinationAccount.getBalance()
             );
 
         } catch (InvalidAmountException |
-                 InsufficientBalanceException exception) {
+                 InsufficientBalanceException |
+                 IllegalArgumentException exception) {
 
-            System.out.println("Operation failed: " + exception.getMessage());
+            System.out.println(
+                    "Operation failed: " + exception.getMessage()
+            );
         }
     }
 }

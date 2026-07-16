@@ -37,6 +37,23 @@ public class Account {
         balance = balance.subtract(amount);
     }
 
+    public void transferTo(Account destinationAccount, BigDecimal amount) {
+        if (destinationAccount == null) {
+            throw new IllegalArgumentException(
+                    "Destination account must not be null."
+            );
+        }
+
+        if (this == destinationAccount) {
+            throw new IllegalArgumentException(
+                    "Source and destination accounts must be different."
+            );
+        }
+
+        withdraw(amount);
+        destinationAccount.deposit(amount);
+    }
+
     private void validateAmount(BigDecimal amount) {
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidAmountException(
