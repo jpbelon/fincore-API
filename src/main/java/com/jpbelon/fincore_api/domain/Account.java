@@ -16,6 +16,28 @@ public class Account {
         this.customer = customer;
     }
 
+    public boolean deposit(BigDecimal amount) {
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            return false;
+        }
+
+        balance = balance.add(amount);
+        return true;
+    }
+
+    public boolean withdraw(BigDecimal amount) {
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            return false;
+        }
+
+        if (amount.compareTo(balance) > 0) {
+            return false;
+        }
+
+        balance = balance.subtract(amount);
+        return true;
+    }
+
     public Long getId() {
         return id;
     }
