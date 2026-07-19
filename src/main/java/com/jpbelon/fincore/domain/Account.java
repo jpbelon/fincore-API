@@ -9,14 +9,16 @@ import java.util.List;
 
 public class Account {
 
+    private static Long nextId = 1L;
+
     private Long id;
     private String accountNumber;
     private BigDecimal balance;
     private Customer customer;
     private List<Transaction> transactions;
 
-    public Account(Long id, String accountNumber, Customer customer) {
-        this.id = id;
+    public Account(String accountNumber, Customer customer) {
+        this.id = nextId++;
         this.accountNumber = accountNumber;
         this.balance = BigDecimal.ZERO;
         this.customer = customer;
