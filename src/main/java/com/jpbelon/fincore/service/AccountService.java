@@ -4,6 +4,7 @@ import com.jpbelon.fincore.domain.Account;
 import com.jpbelon.fincore.domain.Customer;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -43,5 +44,39 @@ public class AccountService {
         return accounts.stream()
                 .filter(account -> account.getId().equals(id))
                 .findFirst();
+    }
+
+    public Optional<Account> deposit(
+            Long accountId,
+            BigDecimal amount
+    ) {
+        Optional<Account> account =
+                findAccountById(accountId);
+
+        if (account.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Account foundAccount = account.get();
+        foundAccount.deposit(amount);
+
+        return Optional.of(foundAccount);
+    }
+
+    public Optional<Account> withdraw(
+            Long accountId,
+            BigDecimal amount
+    ) {
+        Optional<Account> account =
+                findAccountById(accountId);
+
+        if (account.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Account foundAccount = account.get();
+        foundAccount.withdraw(amount);
+
+        return Optional.of(foundAccount);
     }
 }

@@ -1,16 +1,12 @@
 package com.jpbelon.fincore.controller;
 
+import com.jpbelon.fincore.controller.request.AmountRequest;
 import com.jpbelon.fincore.controller.request.CreateAccountRequest;
 import com.jpbelon.fincore.domain.Account;
 import com.jpbelon.fincore.service.AccountService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
 
@@ -49,6 +45,42 @@ public class AccountController {
     ) {
         Optional<Account> account =
                 accountService.findAccountById(id);
+
+        if (account.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(account.get());
+    }
+
+    @PostMapping("/{id}/deposit")
+    public ResponseEntity<Account> deposit(
+            @PathVariable Long id,
+            @RequestBody AmountRequest request
+    ) {
+        Optional<Account> account =
+                accountService.deposit(
+                        id,
+                        request.amount()
+                );
+
+        if (account.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(account.get());
+    }
+
+    @PostMapping("/{id}/withdraw")
+    public ResponseEntity<Account> withdraw(
+            @PathVariable Long id,
+            @RequestBody AmountRequest request
+    ) {
+        Optional<Account> account =
+                accountService.withdraw(
+                        id,
+                        request.amount()
+                );
 
         if (account.isEmpty()) {
             return ResponseEntity.notFound().build();
