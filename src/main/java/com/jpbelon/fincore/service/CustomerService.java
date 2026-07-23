@@ -1,27 +1,32 @@
 package com.jpbelon.fincore.service;
 
 import com.jpbelon.fincore.domain.Customer;
+import com.jpbelon.fincore.repository.CustomerRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @Service
 public class CustomerService {
 
-    private final List<Customer> customers = new ArrayList<>();
+    private final CustomerRepository customerRepository;
+
+    public CustomerService(
+            CustomerRepository customerRepository
+    ) {
+        this.customerRepository = customerRepository;
+    }
 
     public Customer createCustomer(Customer customer) {
-        customers.add(customer);
-        return customer;
+        return customerRepository.save(customer);
     }
 
     public List<Customer> getAllCustomers() {
-        return List.copyOf(customers);
+        return customerRepository.findAll();
     }
 
     public Optional<Customer> findCustomerById(Long id) {
-        return customers.stream().filter(customer -> customer.getId().equals(id)).findFirst();
+        return customerRepository.findById(id);
     }
 }

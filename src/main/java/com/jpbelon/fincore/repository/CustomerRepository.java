@@ -1,0 +1,8 @@
+package com.jpbelon.fincore.repository;
+
+import com.jpbelon.fincore.domain.Customer;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface CustomerRepository
+        extends JpaRepository<Customer, Long> {
+}
