@@ -2,20 +2,23 @@ package com.jpbelon.fincore.service;
 
 import com.jpbelon.fincore.domain.Account;
 import com.jpbelon.fincore.domain.Customer;
+import com.jpbelon.fincore.repository.AccountRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 @Service
 public class AccountService {
 
-    private final List<Account> accounts = new ArrayList<>();
+    private final AccountRepository accountRepository;
     private final CustomerService customerService;
 
-    public AccountService(CustomerService customerService) {
+    public AccountService(
+            AccountRepository accountRepository,
+            CustomerService customerService
+    ) {
+        this.accountRepository = accountRepository;
         this.customerService = customerService;
     }
 
@@ -35,15 +38,14 @@ public class AccountService {
                 customer.get()
         );
 
-        accounts.add(account);
+        Account savedAccount =
+                accountRepository.save(account);
 
-        return Optional.of(account);
+        return Optional.of(savedAccount);
     }
 
     public Optional<Account> findAccountById(Long id) {
-        return accounts.stream()
-                .filter(account -> account.getId().equals(id))
-                .findFirst();
+        return accountRepository.findById(id);
     }
 
     public Optional<Account> deposit(
@@ -51,16 +53,20 @@ public class AccountService {
             BigDecimal amount
     ) {
         Optional<Account> account =
-                findAccountById(accountId);
+                accountRepository.findById(accountId);
 
         if (account.isEmpty()) {
             return Optional.empty();
         }
 
         Account foundAccount = account.get();
+
         foundAccount.deposit(amount);
 
-        return Optional.of(foundAccount);
+        Account savedAccount =
+                accountRepository.save(foundAccount);
+
+        return Optional.of(savedAccount);
     }
 
     public Optional<Account> withdraw(
@@ -68,15 +74,23 @@ public class AccountService {
             BigDecimal amount
     ) {
         Optional<Account> account =
-                findAccountById(accountId);
+                accountRepository.findById(accountId);
 
         if (account.isEmpty()) {
             return Optional.empty();
         }
 
         Account foundAccount = account.get();
+
         foundAccount.withdraw(amount);
 
-        return Optional.of(foundAccount);
+        Account savedAccount =
+                accountRepository.save(foundAccount);
+
+        return Optional.of(savedAccount);
+    }
+
+    public Account saveAccount(Account account) {
+        return accountRepository.save(account);
     }
 }

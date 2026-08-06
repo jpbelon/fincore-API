@@ -2,27 +2,50 @@ package com.jpbelon.fincore.domain;
 
 import com.jpbelon.fincore.exception.InsufficientBalanceException;
 import com.jpbelon.fincore.exception.InvalidAmountException;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
+@Table(name = "accounts")
 public class Account {
 
-    private static Long nextId = 1L;
-
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "account_number", nullable = false)
     private String accountNumber;
+
+    @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal balance;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
+
+    @Transient
     private List<Transaction> transactions;
 
-    public Account(String accountNumber, Customer customer) {
-        this.id = nextId++;
-        this.accountNumber = accountNumber;
+    protected Account() {
         this.balance = BigDecimal.ZERO;
-        this.customer = customer;
         this.transactions = new ArrayList<>();
+    }
+
+    public Account(String accountNumber, Customer customer) {
+        this();
+        this.accountNumber = accountNumber;
+        this.customer = customer;
     }
 
     public void deposit(BigDecimal amount) {
@@ -33,7 +56,10 @@ public class Account {
         debit(amount, TransactionType.WITHDRAWAL);
     }
 
-    public void transferTo(Account destinationAccount, BigDecimal amount) {
+    public void transferTo(
+            Account destinationAccount,
+            BigDecimal amount
+    ) {
         if (destinationAccount == null) {
             throw new IllegalArgumentException(
                     "Destination account must not be null."
@@ -47,7 +73,11 @@ public class Account {
         }
 
         debit(amount, TransactionType.TRANSFER_OUT);
-        destinationAccount.credit(amount, TransactionType.TRANSFER_IN);
+
+        destinationAccount.credit(
+                amount,
+                TransactionType.TRANSFER_IN
+        );
     }
 
     private void credit(
@@ -90,25 +120,10 @@ public class Account {
             TransactionType type,
             BigDecimal amount
     ) {
-        Transaction transaction = new Transaction(type, amount);
+        Transaction transaction =
+                new Transaction(type, amount);
+
         transactions.add(transaction);
-    }
-
-    public void showStatement() {
-        System.out.println(
-                "Statement for account: " + accountNumber
-        );
-
-        if (transactions.isEmpty()) {
-            System.out.println("No transactions found.");
-            return;
-        }
-
-        for (Transaction transaction : transactions) {
-            System.out.println(transaction);
-        }
-
-        System.out.println("Current balance: " + balance);
     }
 
     public Long getId() {

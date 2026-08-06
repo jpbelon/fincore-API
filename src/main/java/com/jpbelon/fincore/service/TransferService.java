@@ -33,12 +33,17 @@ public class TransferService {
         }
 
         Account foundSourceAccount = sourceAccount.get();
-        Account foundDestinationAccount = destinationAccount.get();
+
+        Account foundDestinationAccount =
+                destinationAccount.get();
 
         foundSourceAccount.transferTo(
                 foundDestinationAccount,
                 amount
         );
+
+        accountService.saveAccount(foundSourceAccount);
+        accountService.saveAccount(foundDestinationAccount);
 
         return Optional.of(foundSourceAccount);
     }
