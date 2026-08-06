@@ -4,6 +4,7 @@ import com.jpbelon.fincore.domain.Account;
 import com.jpbelon.fincore.domain.Transaction;
 import com.jpbelon.fincore.domain.TransactionType;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -17,6 +18,7 @@ public class TransferService {
         this.accountService = accountService;
     }
 
+    @Transactional
     public Optional<Account> transfer(
             Long sourceAccountId,
             Long destinationAccountId,
@@ -34,7 +36,8 @@ public class TransferService {
             return Optional.empty();
         }
 
-        Account foundSourceAccount = sourceAccount.get();
+        Account foundSourceAccount =
+                sourceAccount.get();
 
         Account foundDestinationAccount =
                 destinationAccount.get();
@@ -45,22 +48,28 @@ public class TransferService {
         );
 
         Account savedSourceAccount =
-                accountService.saveAccount(foundSourceAccount);
+                accountService.saveAccount(
+                        foundSourceAccount
+                );
 
         Account savedDestinationAccount =
-                accountService.saveAccount(foundDestinationAccount);
+                accountService.saveAccount(
+                        foundDestinationAccount
+                );
 
-        Transaction transferOut = new Transaction(
-                TransactionType.TRANSFER_OUT,
-                amount,
-                savedSourceAccount
-        );
+        Transaction transferOut =
+                new Transaction(
+                        TransactionType.TRANSFER_OUT,
+                        amount,
+                        savedSourceAccount
+                );
 
-        Transaction transferIn = new Transaction(
-                TransactionType.TRANSFER_IN,
-                amount,
-                savedDestinationAccount
-        );
+        Transaction transferIn =
+                new Transaction(
+                        TransactionType.TRANSFER_IN,
+                        amount,
+                        savedDestinationAccount
+                );
 
         accountService.saveTransaction(transferOut);
         accountService.saveTransaction(transferIn);
