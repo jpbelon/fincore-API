@@ -6,6 +6,7 @@ import com.jpbelon.fincore.dto.request.AmountRequest;
 import com.jpbelon.fincore.dto.request.CreateAccountRequest;
 import com.jpbelon.fincore.dto.response.AccountResponse;
 import com.jpbelon.fincore.service.AccountService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -27,7 +28,7 @@ public class AccountController {
 
     @PostMapping
     public ResponseEntity<AccountResponse> createAccount(
-            @RequestBody CreateAccountRequest request
+           @Valid @RequestBody CreateAccountRequest request
     ) {
         Optional<Account> account =
                 accountService.createAccount(
@@ -66,7 +67,7 @@ public class AccountController {
     @PostMapping("/{id}/deposit")
     public ResponseEntity<AccountResponse> deposit(
             @PathVariable Long id,
-            @RequestBody AmountRequest request
+            @Valid @RequestBody AmountRequest request
     ) {
         Optional<Account> account =
                 accountService.deposit(
@@ -86,7 +87,7 @@ public class AccountController {
     @PostMapping("/{id}/withdraw")
     public ResponseEntity<AccountResponse> withdraw(
             @PathVariable Long id,
-            @RequestBody AmountRequest request
+            @Valid @RequestBody AmountRequest request
     ) {
         Optional<Account> account =
                 accountService.withdraw(

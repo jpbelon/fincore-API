@@ -4,6 +4,7 @@ import com.jpbelon.fincore.domain.Account;
 import com.jpbelon.fincore.dto.request.TransferRequest;
 import com.jpbelon.fincore.dto.response.TransferResponse;
 import com.jpbelon.fincore.service.TransferService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,7 +24,7 @@ public class TransferController {
 
     @PostMapping
     public ResponseEntity<TransferResponse> transfer(
-            @RequestBody TransferRequest request
+            @Valid @RequestBody TransferRequest request
     ) {
         Optional<Account> sourceAccount =
                 transferService.transfer(
