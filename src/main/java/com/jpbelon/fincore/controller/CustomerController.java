@@ -1,6 +1,8 @@
 package com.jpbelon.fincore.controller;
 
 import com.jpbelon.fincore.domain.Customer;
+import com.jpbelon.fincore.dto.request.CreateCustomerRequest;
+import com.jpbelon.fincore.dto.response.CustomerResponse;
 import com.jpbelon.fincore.service.CustomerService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,20 +24,40 @@ public class CustomerController {
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public Customer createCustomer(
-            @RequestBody Customer customer
+    public ResponseEntity<CustomerResponse> createCustomer(
+            @RequestBody CreateCustomerRequest request
     ) {
-        return customerService.createCustomer(customer);
+        Customer savedCustomer =
+                customerService.createCustomer(
+                        request.name(),
+                        request.email()
+                );
+
+        CustomerResponse response =
+                CustomerResponse.from(savedCustomer);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
     }
 
     @GetMapping
-    public List<Customer> getAllCustomers() {
-        return customerService.getAllCustomers();
+    public ResponseEntity<List<CustomerResponse>>
+    getAllCustomers() {
+
+        List<CustomerResponse> responses =
+                customerService
+                        .getAllCustomers()
+                        .stream()
+                        .map(CustomerResponse::from)
+                        .toList();
+
+        return ResponseEntity.ok(responses);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Customer> findCustomerById(
+    public ResponseEntity<CustomerResponse>
+    findCustomerById(
             @PathVariable Long id
     ) {
         Optional<Customer> customer =
@@ -45,6 +67,9 @@ public class CustomerController {
             return ResponseEntity.notFound().build();
         }
 
-        return ResponseEntity.ok(customer.get());
+        CustomerResponse response =
+                CustomerResponse.from(customer.get());
+
+        return ResponseEntity.ok(response);
     }
 }

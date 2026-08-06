@@ -18,7 +18,13 @@ public class CustomerService {
         this.customerRepository = customerRepository;
     }
 
-    public Customer createCustomer(Customer customer) {
+    public Customer createCustomer(
+            String name,
+            String email
+    ) {
+        Customer customer =
+                new Customer(name, email);
+
         return customerRepository.save(customer);
     }
 

@@ -1,16 +1,16 @@
 package com.jpbelon.fincore.controller;
 
-import com.jpbelon.fincore.controller.request.AmountRequest;
-import com.jpbelon.fincore.controller.request.CreateAccountRequest;
 import com.jpbelon.fincore.domain.Account;
+import com.jpbelon.fincore.domain.Transaction;
+import com.jpbelon.fincore.dto.request.AmountRequest;
+import com.jpbelon.fincore.dto.request.CreateAccountRequest;
+import com.jpbelon.fincore.dto.response.AccountResponse;
 import com.jpbelon.fincore.service.AccountService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import com.jpbelon.fincore.domain.Transaction;
-import java.util.List;
-import java.util.Optional;
 
+import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -19,12 +19,14 @@ public class AccountController {
 
     private final AccountService accountService;
 
-    public AccountController(AccountService accountService) {
+    public AccountController(
+            AccountService accountService
+    ) {
         this.accountService = accountService;
     }
 
     @PostMapping
-    public ResponseEntity<Account> createAccount(
+    public ResponseEntity<AccountResponse> createAccount(
             @RequestBody CreateAccountRequest request
     ) {
         Optional<Account> account =
@@ -37,13 +39,16 @@ public class AccountController {
             return ResponseEntity.notFound().build();
         }
 
+        AccountResponse response =
+                AccountResponse.from(account.get());
+
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(account.get());
+                .body(response);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Account> findAccountById(
+    public ResponseEntity<AccountResponse> findAccountById(
             @PathVariable Long id
     ) {
         Optional<Account> account =
@@ -53,11 +58,13 @@ public class AccountController {
             return ResponseEntity.notFound().build();
         }
 
-        return ResponseEntity.ok(account.get());
+        return ResponseEntity.ok(
+                AccountResponse.from(account.get())
+        );
     }
 
     @PostMapping("/{id}/deposit")
-    public ResponseEntity<Account> deposit(
+    public ResponseEntity<AccountResponse> deposit(
             @PathVariable Long id,
             @RequestBody AmountRequest request
     ) {
@@ -71,11 +78,13 @@ public class AccountController {
             return ResponseEntity.notFound().build();
         }
 
-        return ResponseEntity.ok(account.get());
+        return ResponseEntity.ok(
+                AccountResponse.from(account.get())
+        );
     }
 
     @PostMapping("/{id}/withdraw")
-    public ResponseEntity<Account> withdraw(
+    public ResponseEntity<AccountResponse> withdraw(
             @PathVariable Long id,
             @RequestBody AmountRequest request
     ) {
@@ -89,7 +98,9 @@ public class AccountController {
             return ResponseEntity.notFound().build();
         }
 
-        return ResponseEntity.ok(account.get());
+        return ResponseEntity.ok(
+                AccountResponse.from(account.get())
+        );
     }
 
     @GetMapping("/{id}/transactions")

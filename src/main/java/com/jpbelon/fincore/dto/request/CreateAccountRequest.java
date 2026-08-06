@@ -1,4 +1,4 @@
-package com.jpbelon.fincore.controller.request;
+package com.jpbelon.fincore.dto.request;
 
 public record CreateAccountRequest(
         String accountNumber,
