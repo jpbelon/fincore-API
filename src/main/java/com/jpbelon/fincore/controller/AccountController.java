@@ -7,6 +7,9 @@ import com.jpbelon.fincore.service.AccountService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.jpbelon.fincore.domain.Transaction;
+import java.util.List;
+import java.util.Optional;
 
 import java.util.Optional;
 
@@ -87,5 +90,19 @@ public class AccountController {
         }
 
         return ResponseEntity.ok(account.get());
+    }
+
+    @GetMapping("/{id}/transactions")
+    public ResponseEntity<List<Transaction>> getStatement(
+            @PathVariable Long id
+    ) {
+        Optional<List<Transaction>> transactions =
+                accountService.getStatement(id);
+
+        if (transactions.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(transactions.get());
     }
 }

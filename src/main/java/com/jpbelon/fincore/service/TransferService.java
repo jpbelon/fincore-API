@@ -1,6 +1,8 @@
 package com.jpbelon.fincore.service;
 
 import com.jpbelon.fincore.domain.Account;
+import com.jpbelon.fincore.domain.Transaction;
+import com.jpbelon.fincore.domain.TransactionType;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -42,9 +44,27 @@ public class TransferService {
                 amount
         );
 
-        accountService.saveAccount(foundSourceAccount);
-        accountService.saveAccount(foundDestinationAccount);
+        Account savedSourceAccount =
+                accountService.saveAccount(foundSourceAccount);
 
-        return Optional.of(foundSourceAccount);
+        Account savedDestinationAccount =
+                accountService.saveAccount(foundDestinationAccount);
+
+        Transaction transferOut = new Transaction(
+                TransactionType.TRANSFER_OUT,
+                amount,
+                savedSourceAccount
+        );
+
+        Transaction transferIn = new Transaction(
+                TransactionType.TRANSFER_IN,
+                amount,
+                savedDestinationAccount
+        );
+
+        accountService.saveTransaction(transferOut);
+        accountService.saveTransaction(transferIn);
+
+        return Optional.of(savedSourceAccount);
     }
 }

@@ -10,11 +10,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Table(name = "accounts")
@@ -34,12 +31,8 @@ public class Account {
     @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
 
-    @Transient
-    private List<Transaction> transactions;
-
     protected Account() {
         this.balance = BigDecimal.ZERO;
-        this.transactions = new ArrayList<>();
     }
 
     public Account(String accountNumber, Customer customer) {
@@ -49,11 +42,11 @@ public class Account {
     }
 
     public void deposit(BigDecimal amount) {
-        credit(amount, TransactionType.DEPOSIT);
+        credit(amount);
     }
 
     public void withdraw(BigDecimal amount) {
-        debit(amount, TransactionType.WITHDRAWAL);
+        debit(amount);
     }
 
     public void transferTo(
@@ -72,28 +65,16 @@ public class Account {
             );
         }
 
-        debit(amount, TransactionType.TRANSFER_OUT);
-
-        destinationAccount.credit(
-                amount,
-                TransactionType.TRANSFER_IN
-        );
+        debit(amount);
+        destinationAccount.credit(amount);
     }
 
-    private void credit(
-            BigDecimal amount,
-            TransactionType transactionType
-    ) {
+    private void credit(BigDecimal amount) {
         validateAmount(amount);
-
         balance = balance.add(amount);
-        addTransaction(transactionType, amount);
     }
 
-    private void debit(
-            BigDecimal amount,
-            TransactionType transactionType
-    ) {
+    private void debit(BigDecimal amount) {
         validateAmount(amount);
 
         if (amount.compareTo(balance) > 0) {
@@ -103,7 +84,6 @@ public class Account {
         }
 
         balance = balance.subtract(amount);
-        addTransaction(transactionType, amount);
     }
 
     private void validateAmount(BigDecimal amount) {
@@ -114,16 +94,6 @@ public class Account {
                     "Amount must be greater than zero."
             );
         }
-    }
-
-    private void addTransaction(
-            TransactionType type,
-            BigDecimal amount
-    ) {
-        Transaction transaction =
-                new Transaction(type, amount);
-
-        transactions.add(transaction);
     }
 
     public Long getId() {
@@ -140,9 +110,5 @@ public class Account {
 
     public Customer getCustomer() {
         return customer;
-    }
-
-    public List<Transaction> getTransactions() {
-        return List.copyOf(transactions);
     }
 }
