@@ -5,8 +5,10 @@ import com.jpbelon.fincore.domain.Customer;
 import com.jpbelon.fincore.domain.Transaction;
 import com.jpbelon.fincore.domain.TransactionType;
 import com.jpbelon.fincore.repository.AccountRepository;
+import com.jpbelon.fincore.repository.CustomerRepository;
 import com.jpbelon.fincore.repository.TransactionRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -16,16 +18,16 @@ import java.util.Optional;
 public class AccountService {
 
     private final AccountRepository accountRepository;
-    private final CustomerService customerService;
+    private final CustomerRepository customerRepository;
     private final TransactionRepository transactionRepository;
 
     public AccountService(
             AccountRepository accountRepository,
-            CustomerService customerService,
+            CustomerRepository customerRepository,
             TransactionRepository transactionRepository
     ) {
         this.accountRepository = accountRepository;
-        this.customerService = customerService;
+        this.customerRepository = customerRepository;
         this.transactionRepository = transactionRepository;
     }
 
@@ -34,7 +36,7 @@ public class AccountService {
             Long customerId
     ) {
         Optional<Customer> customer =
-                customerService.findCustomerById(customerId);
+                customerRepository.findById(customerId);
 
         if (customer.isEmpty()) {
             return Optional.empty();
@@ -55,6 +57,7 @@ public class AccountService {
         return accountRepository.findById(id);
     }
 
+    @Transactional
     public Optional<Account> deposit(
             Long accountId,
             BigDecimal amount
@@ -84,6 +87,7 @@ public class AccountService {
         return Optional.of(savedAccount);
     }
 
+    @Transactional
     public Optional<Account> withdraw(
             Long accountId,
             BigDecimal amount
@@ -122,18 +126,10 @@ public class AccountService {
 
         List<Transaction> transactions =
                 transactionRepository
-                        .findByAccountIdOrderByDateAsc(accountId);
+                        .findByAccountIdOrderByDateAsc(
+                                accountId
+                        );
 
         return Optional.of(transactions);
-    }
-
-    public Account saveAccount(Account account) {
-        return accountRepository.save(account);
-    }
-
-    public Transaction saveTransaction(
-            Transaction transaction
-    ) {
-        return transactionRepository.save(transaction);
     }
 }

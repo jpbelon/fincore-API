@@ -3,6 +3,8 @@ package com.jpbelon.fincore.service;
 import com.jpbelon.fincore.domain.Account;
 import com.jpbelon.fincore.domain.Transaction;
 import com.jpbelon.fincore.domain.TransactionType;
+import com.jpbelon.fincore.repository.AccountRepository;
+import com.jpbelon.fincore.repository.TransactionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,10 +14,15 @@ import java.util.Optional;
 @Service
 public class TransferService {
 
-    private final AccountService accountService;
+    private final AccountRepository accountRepository;
+    private final TransactionRepository transactionRepository;
 
-    public TransferService(AccountService accountService) {
-        this.accountService = accountService;
+    public TransferService(
+            AccountRepository accountRepository,
+            TransactionRepository transactionRepository
+    ) {
+        this.accountRepository = accountRepository;
+        this.transactionRepository = transactionRepository;
     }
 
     @Transactional
@@ -25,10 +32,10 @@ public class TransferService {
             BigDecimal amount
     ) {
         Optional<Account> sourceAccount =
-                accountService.findAccountById(sourceAccountId);
+                accountRepository.findById(sourceAccountId);
 
         Optional<Account> destinationAccount =
-                accountService.findAccountById(destinationAccountId);
+                accountRepository.findById(destinationAccountId);
 
         if (sourceAccount.isEmpty()
                 || destinationAccount.isEmpty()) {
@@ -36,9 +43,7 @@ public class TransferService {
             return Optional.empty();
         }
 
-        Account foundSourceAccount =
-                sourceAccount.get();
-
+        Account foundSourceAccount = sourceAccount.get();
         Account foundDestinationAccount =
                 destinationAccount.get();
 
@@ -48,31 +53,27 @@ public class TransferService {
         );
 
         Account savedSourceAccount =
-                accountService.saveAccount(
-                        foundSourceAccount
-                );
+                accountRepository.save(foundSourceAccount);
 
         Account savedDestinationAccount =
-                accountService.saveAccount(
+                accountRepository.save(
                         foundDestinationAccount
                 );
 
-        Transaction transferOut =
-                new Transaction(
-                        TransactionType.TRANSFER_OUT,
-                        amount,
-                        savedSourceAccount
-                );
+        Transaction transferOut = new Transaction(
+                TransactionType.TRANSFER_OUT,
+                amount,
+                savedSourceAccount
+        );
 
-        Transaction transferIn =
-                new Transaction(
-                        TransactionType.TRANSFER_IN,
-                        amount,
-                        savedDestinationAccount
-                );
+        Transaction transferIn = new Transaction(
+                TransactionType.TRANSFER_IN,
+                amount,
+                savedDestinationAccount
+        );
 
-        accountService.saveTransaction(transferOut);
-        accountService.saveTransaction(transferIn);
+        transactionRepository.save(transferOut);
+        transactionRepository.save(transferIn);
 
         return Optional.of(savedSourceAccount);
     }
