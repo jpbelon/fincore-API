@@ -4,6 +4,8 @@ import com.jpbelon.fincore.domain.Account;
 import com.jpbelon.fincore.domain.Customer;
 import com.jpbelon.fincore.domain.Transaction;
 import com.jpbelon.fincore.domain.TransactionType;
+import com.jpbelon.fincore.exception.AccountNotFoundException;
+import com.jpbelon.fincore.exception.CustomerNotFoundException;
 import com.jpbelon.fincore.repository.AccountRepository;
 import com.jpbelon.fincore.repository.CustomerRepository;
 import com.jpbelon.fincore.repository.TransactionRepository;
@@ -12,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class AccountService {
@@ -31,105 +32,87 @@ public class AccountService {
         this.transactionRepository = transactionRepository;
     }
 
-    public Optional<Account> createAccount(
+    public Account createAccount(
             String accountNumber,
             Long customerId
     ) {
-        Optional<Customer> customer =
-                customerRepository.findById(customerId);
+        Customer customer =
+                customerRepository
+                        .findById(customerId)
+                        .orElseThrow(
+                                () -> new CustomerNotFoundException(
+                                        customerId
+                                )
+                        );
 
-        if (customer.isEmpty()) {
-            return Optional.empty();
-        }
+        Account account =
+                new Account(accountNumber, customer);
 
-        Account account = new Account(
-                accountNumber,
-                customer.get()
-        );
+        return accountRepository.save(account);
+    }
+
+    public Account findAccountById(Long id) {
+        return accountRepository
+                .findById(id)
+                .orElseThrow(
+                        () -> new AccountNotFoundException(id)
+                );
+    }
+
+    @Transactional
+    public Account deposit(
+            Long accountId,
+            BigDecimal amount
+    ) {
+        Account account = findAccountById(accountId);
+
+        account.deposit(amount);
 
         Account savedAccount =
                 accountRepository.save(account);
 
-        return Optional.of(savedAccount);
-    }
+        transactionRepository.save(
+                new Transaction(
+                        TransactionType.DEPOSIT,
+                        amount,
+                        savedAccount
+                )
+        );
 
-    public Optional<Account> findAccountById(Long id) {
-        return accountRepository.findById(id);
+        return savedAccount;
     }
 
     @Transactional
-    public Optional<Account> deposit(
+    public Account withdraw(
             Long accountId,
             BigDecimal amount
     ) {
-        Optional<Account> account =
-                accountRepository.findById(accountId);
+        Account account = findAccountById(accountId);
 
-        if (account.isEmpty()) {
-            return Optional.empty();
-        }
-
-        Account foundAccount = account.get();
-
-        foundAccount.deposit(amount);
+        account.withdraw(amount);
 
         Account savedAccount =
-                accountRepository.save(foundAccount);
+                accountRepository.save(account);
 
-        Transaction transaction = new Transaction(
-                TransactionType.DEPOSIT,
-                amount,
-                savedAccount
+        transactionRepository.save(
+                new Transaction(
+                        TransactionType.WITHDRAWAL,
+                        amount,
+                        savedAccount
+                )
         );
 
-        transactionRepository.save(transaction);
-
-        return Optional.of(savedAccount);
+        return savedAccount;
     }
 
-    @Transactional
-    public Optional<Account> withdraw(
-            Long accountId,
-            BigDecimal amount
-    ) {
-        Optional<Account> account =
-                accountRepository.findById(accountId);
-
-        if (account.isEmpty()) {
-            return Optional.empty();
-        }
-
-        Account foundAccount = account.get();
-
-        foundAccount.withdraw(amount);
-
-        Account savedAccount =
-                accountRepository.save(foundAccount);
-
-        Transaction transaction = new Transaction(
-                TransactionType.WITHDRAWAL,
-                amount,
-                savedAccount
-        );
-
-        transactionRepository.save(transaction);
-
-        return Optional.of(savedAccount);
-    }
-
-    public Optional<List<Transaction>> getStatement(
+    public List<Transaction> getStatement(
             Long accountId
     ) {
         if (!accountRepository.existsById(accountId)) {
-            return Optional.empty();
+            throw new AccountNotFoundException(accountId);
         }
 
-        List<Transaction> transactions =
-                transactionRepository
-                        .findByAccountIdOrderByDateAsc(
-                                accountId
-                        );
-
-        return Optional.of(transactions);
+        return transactionRepository
+                .findByAccountIdOrderByDateAsc(accountId);
     }
 }

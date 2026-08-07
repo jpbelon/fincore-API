@@ -2,6 +2,7 @@ package com.jpbelon.fincore.domain;
 
 import com.jpbelon.fincore.exception.InsufficientBalanceException;
 import com.jpbelon.fincore.exception.InvalidAmountException;
+import com.jpbelon.fincore.exception.InvalidTransferException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -54,13 +55,13 @@ public class Account {
             BigDecimal amount
     ) {
         if (destinationAccount == null) {
-            throw new IllegalArgumentException(
+            throw new InvalidTransferException(
                     "Destination account must not be null."
             );
         }
 
-        if (this == destinationAccount) {
-            throw new IllegalArgumentException(
+        if (this.getId().equals(destinationAccount.getId())) {
+            throw new InvalidTransferException(
                     "Source and destination accounts must be different."
             );
         }

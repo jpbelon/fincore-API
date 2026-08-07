@@ -3,6 +3,8 @@ package com.jpbelon.fincore.service;
 import com.jpbelon.fincore.domain.Account;
 import com.jpbelon.fincore.domain.Transaction;
 import com.jpbelon.fincore.domain.TransactionType;
+import com.jpbelon.fincore.exception.AccountNotFoundException;
+import com.jpbelon.fincore.exception.InvalidTransferException;
 import com.jpbelon.fincore.repository.AccountRepository;
 import com.jpbelon.fincore.repository.TransactionRepository;
 import org.springframework.stereotype.Service;
@@ -26,55 +28,62 @@ public class TransferService {
     }
 
     @Transactional
-    public Optional<Account> transfer(
+    public Account transfer(
             Long sourceAccountId,
             Long destinationAccountId,
             BigDecimal amount
     ) {
-        Optional<Account> sourceAccount =
-                accountRepository.findById(sourceAccountId);
-
-        Optional<Account> destinationAccount =
-                accountRepository.findById(destinationAccountId);
-
-        if (sourceAccount.isEmpty()
-                || destinationAccount.isEmpty()) {
-
-            return Optional.empty();
+        if (sourceAccountId.equals(destinationAccountId)) {
+            throw new InvalidTransferException(
+                    "Source and destination accounts must be different."
+            );
         }
 
-        Account foundSourceAccount = sourceAccount.get();
-        Account foundDestinationAccount =
-                destinationAccount.get();
+        Account sourceAccount =
+                accountRepository
+                        .findById(sourceAccountId)
+                        .orElseThrow(
+                                () -> new AccountNotFoundException(
+                                        sourceAccountId
+                                )
+                        );
 
-        foundSourceAccount.transferTo(
-                foundDestinationAccount,
+        Account destinationAccount =
+                accountRepository
+                        .findById(destinationAccountId)
+                        .orElseThrow(
+                                () -> new AccountNotFoundException(
+                                        destinationAccountId
+                                )
+                        );
+
+        sourceAccount.transferTo(
+                destinationAccount,
                 amount
         );
 
         Account savedSourceAccount =
-                accountRepository.save(foundSourceAccount);
+                accountRepository.save(sourceAccount);
 
         Account savedDestinationAccount =
-                accountRepository.save(
-                        foundDestinationAccount
-                );
+                accountRepository.save(destinationAccount);
 
-        Transaction transferOut = new Transaction(
-                TransactionType.TRANSFER_OUT,
-                amount,
-                savedSourceAccount
+        transactionRepository.save(
+                new Transaction(
+                        TransactionType.TRANSFER_OUT,
+                        amount,
+                        savedSourceAccount
+                )
         );
 
-        Transaction transferIn = new Transaction(
-                TransactionType.TRANSFER_IN,
-                amount,
-                savedDestinationAccount
+        transactionRepository.save(
+                new Transaction(
+                        TransactionType.TRANSFER_IN,
+                        amount,
+                        savedDestinationAccount
+                )
         );
 
-        transactionRepository.save(transferOut);
-        transactionRepository.save(transferIn);
-
-        return Optional.of(savedSourceAccount);
+        return savedSourceAccount;
     }
 }

@@ -9,10 +9,14 @@ import com.jpbelon.fincore.service.AccountService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/accounts")
@@ -28,20 +32,17 @@ public class AccountController {
 
     @PostMapping
     public ResponseEntity<AccountResponse> createAccount(
-           @Valid @RequestBody CreateAccountRequest request
+            @Valid @RequestBody CreateAccountRequest request
     ) {
-        Optional<Account> account =
+
+        Account account =
                 accountService.createAccount(
                         request.accountNumber(),
                         request.customerId()
                 );
 
-        if (account.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-
         AccountResponse response =
-                AccountResponse.from(account.get());
+                AccountResponse.from(account);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -52,16 +53,14 @@ public class AccountController {
     public ResponseEntity<AccountResponse> findAccountById(
             @PathVariable Long id
     ) {
-        Optional<Account> account =
+
+        Account account =
                 accountService.findAccountById(id);
 
-        if (account.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
+        AccountResponse response =
+                AccountResponse.from(account);
 
-        return ResponseEntity.ok(
-                AccountResponse.from(account.get())
-        );
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/{id}/deposit")
@@ -69,19 +68,17 @@ public class AccountController {
             @PathVariable Long id,
             @Valid @RequestBody AmountRequest request
     ) {
-        Optional<Account> account =
+
+        Account account =
                 accountService.deposit(
                         id,
                         request.amount()
                 );
 
-        if (account.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
+        AccountResponse response =
+                AccountResponse.from(account);
 
-        return ResponseEntity.ok(
-                AccountResponse.from(account.get())
-        );
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/{id}/withdraw")
@@ -89,32 +86,27 @@ public class AccountController {
             @PathVariable Long id,
             @Valid @RequestBody AmountRequest request
     ) {
-        Optional<Account> account =
+
+        Account account =
                 accountService.withdraw(
                         id,
                         request.amount()
                 );
 
-        if (account.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
+        AccountResponse response =
+                AccountResponse.from(account);
 
-        return ResponseEntity.ok(
-                AccountResponse.from(account.get())
-        );
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}/transactions")
     public ResponseEntity<List<Transaction>> getStatement(
             @PathVariable Long id
     ) {
-        Optional<List<Transaction>> transactions =
+
+        List<Transaction> transactions =
                 accountService.getStatement(id);
 
-        if (transactions.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok(transactions.get());
+        return ResponseEntity.ok(transactions);
     }
 }

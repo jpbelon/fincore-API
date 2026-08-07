@@ -6,9 +6,10 @@ import com.jpbelon.fincore.dto.response.TransferResponse;
 import com.jpbelon.fincore.service.TransferService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.Optional;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/transfers")
@@ -26,20 +27,17 @@ public class TransferController {
     public ResponseEntity<TransferResponse> transfer(
             @Valid @RequestBody TransferRequest request
     ) {
-        Optional<Account> sourceAccount =
+
+        Account sourceAccount =
                 transferService.transfer(
                         request.sourceAccountId(),
                         request.destinationAccountId(),
                         request.amount()
                 );
 
-        if (sourceAccount.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-
         TransferResponse response =
                 TransferResponse.from(
-                        sourceAccount.get(),
+                        sourceAccount,
                         request.destinationAccountId(),
                         request.amount()
                 );

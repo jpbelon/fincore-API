@@ -1,11 +1,12 @@
 package com.jpbelon.fincore.service;
 
 import com.jpbelon.fincore.domain.Customer;
+import com.jpbelon.fincore.exception.CustomerNotFoundException;
+import com.jpbelon.fincore.exception.DuplicateEmailException;
 import com.jpbelon.fincore.repository.CustomerRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class CustomerService {
@@ -22,6 +23,10 @@ public class CustomerService {
             String name,
             String email
     ) {
+        if (customerRepository.existsByEmail(email)) {
+            throw new DuplicateEmailException(email);
+        }
+
         Customer customer =
                 new Customer(name, email);
 
@@ -32,7 +37,11 @@ public class CustomerService {
         return customerRepository.findAll();
     }
 
-    public Optional<Customer> findCustomerById(Long id) {
-        return customerRepository.findById(id);
+    public Customer findCustomerById(Long id) {
+        return customerRepository
+                .findById(id)
+                .orElseThrow(
+                        () -> new CustomerNotFoundException(id)
+                );
     }
 }
