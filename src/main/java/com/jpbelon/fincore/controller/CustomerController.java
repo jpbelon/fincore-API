@@ -4,6 +4,10 @@ import com.jpbelon.fincore.domain.Customer;
 import com.jpbelon.fincore.dto.request.CreateCustomerRequest;
 import com.jpbelon.fincore.dto.response.CustomerResponse;
 import com.jpbelon.fincore.service.CustomerService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +22,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/customers")
+@Tag(
+        name = "Customers",
+        description = "Customer management endpoints"
+)
 public class CustomerController {
 
     private final CustomerService customerService;
@@ -29,6 +37,24 @@ public class CustomerController {
     }
 
     @PostMapping
+    @Operation(
+            summary = "Create a customer",
+            description = "Creates a new customer in the system."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Customer created successfully"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid request data"
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "Email is already registered"
+            )
+    })
     public ResponseEntity<CustomerResponse> createCustomer(
             @Valid @RequestBody CreateCustomerRequest request
     ) {
@@ -48,6 +74,14 @@ public class CustomerController {
     }
 
     @GetMapping
+    @Operation(
+            summary = "List customers",
+            description = "Returns all registered customers."
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "Customers returned successfully"
+    )
     public ResponseEntity<List<CustomerResponse>>
     getAllCustomers() {
 
@@ -62,8 +96,21 @@ public class CustomerController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CustomerResponse>
-    findCustomerById(
+    @Operation(
+            summary = "Find customer by ID",
+            description = "Returns a customer using its unique identifier."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Customer found"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Customer not found"
+            )
+    })
+    public ResponseEntity<CustomerResponse> findCustomerById(
             @PathVariable Long id
     ) {
 

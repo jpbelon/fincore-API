@@ -1,5 +1,6 @@
 package com.jpbelon.fincore.dto.request;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
@@ -7,16 +8,28 @@ import java.math.BigDecimal;
 
 public record TransferRequest(
 
-        @NotNull(message = "Source account ID is required")
-        @Positive(message = "Source account ID must be positive")
+        @Schema(
+                description = "Source account ID",
+                example = "1"
+        )
+        @NotNull
+        @Positive
         Long sourceAccountId,
 
-        @NotNull(message = "Destination account ID is required")
-        @Positive(message = "Destination account ID must be positive")
+        @Schema(
+                description = "Destination account ID",
+                example = "2"
+        )
+        @NotNull
+        @Positive
         Long destinationAccountId,
 
-        @NotNull(message = "Amount is required")
-        @Positive(message = "Amount must be positive")
+        @Schema(
+                description = "Amount to transfer",
+                example = "300.00"
+        )
+        @NotNull
+        @Positive
         BigDecimal amount
 
 ) {

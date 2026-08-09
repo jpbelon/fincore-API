@@ -1,7 +1,6 @@
 package com.jpbelon.fincore.service;
 
 import com.jpbelon.fincore.domain.Transaction;
-import com.jpbelon.fincore.domain.TransactionType;
 import com.jpbelon.fincore.dto.response.TransactionResponse;
 import com.jpbelon.fincore.repository.TransactionRepository;
 import org.springframework.data.domain.Page;
@@ -22,7 +21,6 @@ public class TransactionService {
 
     @Transactional(readOnly = true)
     public Page<TransactionResponse> getAllTransactions(
-            TransactionType type,
             Pageable pageable
     ) {
 

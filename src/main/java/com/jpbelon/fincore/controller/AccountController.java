@@ -6,6 +6,10 @@ import com.jpbelon.fincore.dto.request.AmountRequest;
 import com.jpbelon.fincore.dto.request.CreateAccountRequest;
 import com.jpbelon.fincore.dto.response.AccountResponse;
 import com.jpbelon.fincore.service.AccountService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +24,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/accounts")
+@Tag(
+        name = "Accounts",
+        description = "Bank account management endpoints"
+)
 public class AccountController {
 
     private final AccountService accountService;
@@ -31,6 +39,24 @@ public class AccountController {
     }
 
     @PostMapping
+    @Operation(
+            summary = "Create an account",
+            description = "Creates a new bank account for an existing customer."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Account created successfully"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid request data"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Customer not found"
+            )
+    })
     public ResponseEntity<AccountResponse> createAccount(
             @Valid @RequestBody CreateAccountRequest request
     ) {
@@ -50,6 +76,20 @@ public class AccountController {
     }
 
     @GetMapping("/{id}")
+    @Operation(
+            summary = "Find account by ID",
+            description = "Returns a bank account using its unique identifier."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Account found"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Account not found"
+            )
+    })
     public ResponseEntity<AccountResponse> findAccountById(
             @PathVariable Long id
     ) {
@@ -64,6 +104,24 @@ public class AccountController {
     }
 
     @PostMapping("/{id}/deposit")
+    @Operation(
+            summary = "Deposit money",
+            description = "Deposits an amount into the specified bank account."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Deposit completed successfully"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid deposit amount"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Account not found"
+            )
+    })
     public ResponseEntity<AccountResponse> deposit(
             @PathVariable Long id,
             @Valid @RequestBody AmountRequest request
@@ -82,6 +140,24 @@ public class AccountController {
     }
 
     @PostMapping("/{id}/withdraw")
+    @Operation(
+            summary = "Withdraw money",
+            description = "Withdraws an amount from the specified bank account."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Withdrawal completed successfully"
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid amount or insufficient balance"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Account not found"
+            )
+    })
     public ResponseEntity<AccountResponse> withdraw(
             @PathVariable Long id,
             @Valid @RequestBody AmountRequest request
@@ -100,6 +176,20 @@ public class AccountController {
     }
 
     @GetMapping("/{id}/transactions")
+    @Operation(
+            summary = "Get account statement",
+            description = "Returns the transaction history of a bank account."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Account transactions returned successfully"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Account not found"
+            )
+    })
     public ResponseEntity<List<Transaction>> getStatement(
             @PathVariable Long id
     ) {
