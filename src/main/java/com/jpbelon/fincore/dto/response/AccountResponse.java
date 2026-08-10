@@ -8,19 +8,22 @@ public record AccountResponse(
         Long id,
         String accountNumber,
         BigDecimal balance,
-        CustomerResponse customer
+        CustomerResponse customer,
+        boolean blocked
 ) {
 
     public static AccountResponse from(
             Account account
     ) {
+
         return new AccountResponse(
                 account.getId(),
                 account.getAccountNumber(),
                 account.getBalance(),
                 CustomerResponse.from(
                         account.getCustomer()
-                )
+                ),
+                account.isBlocked()
         );
     }
 }

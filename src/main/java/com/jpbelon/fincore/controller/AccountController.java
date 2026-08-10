@@ -13,7 +13,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -58,7 +61,9 @@ public class AccountController {
             )
     })
     public ResponseEntity<AccountResponse> createAccount(
-            @Valid @RequestBody CreateAccountRequest request
+            @Valid
+            @RequestBody
+            CreateAccountRequest request
     ) {
 
         Account account =
@@ -76,9 +81,10 @@ public class AccountController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('CUSTOMER')")
     @Operation(
-            summary = "Find account by ID",
-            description = "Returns a bank account using its unique identifier."
+            summary = "Find own account by ID",
+            description = "Returns the authenticated customer's bank account."
     )
     @ApiResponses({
             @ApiResponse(
@@ -86,107 +92,130 @@ public class AccountController {
                     description = "Account found"
             ),
             @ApiResponse(
+                    responseCode = "403",
+                    description = "Account does not belong to authenticated customer"
+            ),
+            @ApiResponse(
                     responseCode = "404",
                     description = "Account not found"
             )
     })
     public ResponseEntity<AccountResponse> findAccountById(
-            @PathVariable Long id
+            @PathVariable Long id,
+            Authentication authentication
     ) {
 
         Account account =
-                accountService.findAccountById(id);
+                accountService.findOwnAccountById(
+                        id,
+                        authentication.getName()
+                );
 
-        AccountResponse response =
-                AccountResponse.from(account);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(
+                AccountResponse.from(account)
+        );
     }
 
     @PostMapping("/{id}/deposit")
-    @Operation(
-            summary = "Deposit money",
-            description = "Deposits an amount into the specified bank account."
-    )
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Deposit completed successfully"
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "Invalid deposit amount"
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "Account not found"
-            )
-    })
+    @PreAuthorize("hasRole('CUSTOMER')")
     public ResponseEntity<AccountResponse> deposit(
             @PathVariable Long id,
-            @Valid @RequestBody AmountRequest request
+            @Valid
+            @RequestBody
+            AmountRequest request,
+            Authentication authentication
     ) {
 
         Account account =
                 accountService.deposit(
                         id,
-                        request.amount()
+                        request.amount(),
+                        authentication.getName()
                 );
 
-        AccountResponse response =
-                AccountResponse.from(account);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(
+                AccountResponse.from(account)
+        );
     }
 
     @PostMapping("/{id}/withdraw")
+    @PreAuthorize("hasRole('CUSTOMER')")
+    public ResponseEntity<AccountResponse> withdraw(
+            @PathVariable Long id,
+            @Valid
+            @RequestBody
+            AmountRequest request,
+            Authentication authentication
+    ) {
+
+        Account account =
+                accountService.withdraw(
+                        id,
+                        request.amount(),
+                        authentication.getName()
+                );
+
+        return ResponseEntity.ok(
+                AccountResponse.from(account)
+        );
+    }
+
+    @GetMapping("/{id}/transactions")
+    @PreAuthorize("hasRole('CUSTOMER')")
     @Operation(
-            summary = "Withdraw money",
-            description = "Withdraws an amount from the specified bank account."
+            summary = "Get own account statement",
+            description = "Returns the authenticated customer's transaction history."
+    )
+    public ResponseEntity<List<TransactionResponse>>
+    getStatement(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+
+        List<TransactionResponse> transactions =
+                accountService
+                        .getOwnStatement(
+                                id,
+                                authentication.getName()
+                        )
+                        .stream()
+                        .map(TransactionResponse::from)
+                        .toList();
+
+        return ResponseEntity.ok(
+                transactions
+        );
+    }
+
+    @PatchMapping("/{id}/block")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(
+            summary = "Block account",
+            description = "Blocks a bank account. Admin access only."
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
-                    description = "Withdrawal completed successfully"
+                    description = "Account blocked successfully"
             ),
             @ApiResponse(
-                    responseCode = "400",
-                    description = "Invalid amount or insufficient balance"
+                    responseCode = "403",
+                    description = "Administrator permission required"
             ),
             @ApiResponse(
                     responseCode = "404",
                     description = "Account not found"
             )
     })
-    public ResponseEntity<AccountResponse> withdraw(
-            @PathVariable Long id,
-            @Valid @RequestBody AmountRequest request
-    ) {
-
-        Account account =
-                accountService.withdraw(
-                        id,
-                        request.amount()
-                );
-
-        AccountResponse response =
-                AccountResponse.from(account);
-
-        return ResponseEntity.ok(response);
-    }
-
-    @GetMapping("/{id}/transactions")
-    public ResponseEntity<List<TransactionResponse>> getStatement(
+    public ResponseEntity<AccountResponse> blockAccount(
             @PathVariable Long id
     ) {
 
-        List<TransactionResponse> transactions =
-                accountService
-                        .getStatement(id)
-                        .stream()
-                        .map(TransactionResponse::from)
-                        .toList();
+        Account account =
+                accountService.blockAccount(id);
 
-        return ResponseEntity.ok(transactions);
+        return ResponseEntity.ok(
+                AccountResponse.from(account)
+        );
     }
 }

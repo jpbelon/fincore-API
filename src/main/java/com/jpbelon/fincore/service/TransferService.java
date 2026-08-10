@@ -4,6 +4,7 @@ import com.jpbelon.fincore.domain.Account;
 import com.jpbelon.fincore.domain.Transaction;
 import com.jpbelon.fincore.domain.TransactionType;
 import com.jpbelon.fincore.exception.AccountNotFoundException;
+import com.jpbelon.fincore.exception.ForbiddenOperationException;
 import com.jpbelon.fincore.exception.InvalidTransferException;
 import com.jpbelon.fincore.repository.AccountRepository;
 import com.jpbelon.fincore.repository.TransactionRepository;
@@ -11,7 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.Optional;
 
 @Service
 public class TransferService {
@@ -31,9 +31,14 @@ public class TransferService {
     public Account transfer(
             Long sourceAccountId,
             Long destinationAccountId,
-            BigDecimal amount
+            BigDecimal amount,
+            String authenticatedEmail
     ) {
-        if (sourceAccountId.equals(destinationAccountId)) {
+
+        if (sourceAccountId.equals(
+                destinationAccountId
+        )) {
+
             throw new InvalidTransferException(
                     "Source and destination accounts must be different."
             );
@@ -43,19 +48,35 @@ public class TransferService {
                 accountRepository
                         .findById(sourceAccountId)
                         .orElseThrow(
-                                () -> new AccountNotFoundException(
-                                        sourceAccountId
-                                )
+                                () ->
+                                        new AccountNotFoundException(
+                                                sourceAccountId
+                                        )
                         );
 
         Account destinationAccount =
                 accountRepository
                         .findById(destinationAccountId)
                         .orElseThrow(
-                                () -> new AccountNotFoundException(
-                                        destinationAccountId
-                                )
+                                () ->
+                                        new AccountNotFoundException(
+                                                destinationAccountId
+                                        )
                         );
+
+        String ownerEmail =
+                sourceAccount
+                        .getCustomer()
+                        .getEmail();
+
+        if (!ownerEmail.equalsIgnoreCase(
+                authenticatedEmail
+        )) {
+
+            throw new ForbiddenOperationException(
+                    "You cannot transfer money from another customer's account."
+            );
+        }
 
         sourceAccount.transferTo(
                 destinationAccount,
@@ -63,10 +84,14 @@ public class TransferService {
         );
 
         Account savedSourceAccount =
-                accountRepository.save(sourceAccount);
+                accountRepository.save(
+                        sourceAccount
+                );
 
         Account savedDestinationAccount =
-                accountRepository.save(destinationAccount);
+                accountRepository.save(
+                        destinationAccount
+                );
 
         transactionRepository.save(
                 new Transaction(

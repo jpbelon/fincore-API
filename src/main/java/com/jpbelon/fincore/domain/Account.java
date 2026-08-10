@@ -1,5 +1,6 @@
 package com.jpbelon.fincore.domain;
 
+import com.jpbelon.fincore.exception.AccountBlockedException;
 import com.jpbelon.fincore.exception.InsufficientBalanceException;
 import com.jpbelon.fincore.exception.InvalidAmountException;
 import com.jpbelon.fincore.exception.InvalidTransferException;
@@ -32,21 +33,33 @@ public class Account {
     @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
 
+    @Column(nullable = false)
+    private boolean blocked = false;
+
     protected Account() {
         this.balance = BigDecimal.ZERO;
     }
 
-    public Account(String accountNumber, Customer customer) {
+    public Account(
+            String accountNumber,
+            Customer customer
+    ) {
         this();
         this.accountNumber = accountNumber;
         this.customer = customer;
     }
 
     public void deposit(BigDecimal amount) {
+
+        ensureNotBlocked();
+
         credit(amount);
     }
 
     public void withdraw(BigDecimal amount) {
+
+        ensureNotBlocked();
+
         debit(amount);
     }
 
@@ -54,31 +67,56 @@ public class Account {
             Account destinationAccount,
             BigDecimal amount
     ) {
+
         if (destinationAccount == null) {
             throw new InvalidTransferException(
                     "Destination account must not be null."
             );
         }
 
-        if (this.getId().equals(destinationAccount.getId())) {
+        ensureNotBlocked();
+        destinationAccount.ensureNotBlocked();
+
+        if (this.getId().equals(
+                destinationAccount.getId()
+        )) {
+
             throw new InvalidTransferException(
                     "Source and destination accounts must be different."
             );
         }
 
         debit(amount);
+
         destinationAccount.credit(amount);
     }
 
+    public void block() {
+        this.blocked = true;
+    }
+
+    private void ensureNotBlocked() {
+
+        if (blocked) {
+            throw new AccountBlockedException(
+                    "Account is blocked."
+            );
+        }
+    }
+
     private void credit(BigDecimal amount) {
+
         validateAmount(amount);
+
         balance = balance.add(amount);
     }
 
     private void debit(BigDecimal amount) {
+
         validateAmount(amount);
 
         if (amount.compareTo(balance) > 0) {
+
             throw new InsufficientBalanceException(
                     "Insufficient balance to complete the operation."
             );
@@ -88,6 +126,7 @@ public class Account {
     }
 
     private void validateAmount(BigDecimal amount) {
+
         if (amount == null ||
                 amount.compareTo(BigDecimal.ZERO) <= 0) {
 
@@ -111,5 +150,9 @@ public class Account {
 
     public Customer getCustomer() {
         return customer;
+    }
+
+    public boolean isBlocked() {
+        return blocked;
     }
 }

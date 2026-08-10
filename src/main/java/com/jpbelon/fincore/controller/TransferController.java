@@ -10,6 +10,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,9 +34,10 @@ public class TransferController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('CUSTOMER')")
     @Operation(
             summary = "Transfer money",
-            description = "Transfers an amount from one bank account to another."
+            description = "Transfers money from an account owned by the authenticated customer."
     )
     @ApiResponses({
             @ApiResponse(
@@ -46,19 +49,27 @@ public class TransferController {
                     description = "Invalid transfer or insufficient balance"
             ),
             @ApiResponse(
+                    responseCode = "403",
+                    description = "Source account does not belong to authenticated customer"
+            ),
+            @ApiResponse(
                     responseCode = "404",
                     description = "Source or destination account not found"
             )
     })
     public ResponseEntity<TransferResponse> transfer(
-            @Valid @RequestBody TransferRequest request
+            @Valid
+            @RequestBody
+            TransferRequest request,
+            Authentication authentication
     ) {
 
         Account sourceAccount =
                 transferService.transfer(
                         request.sourceAccountId(),
                         request.destinationAccountId(),
-                        request.amount()
+                        request.amount(),
+                        authentication.getName()
                 );
 
         TransferResponse response =

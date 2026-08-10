@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -56,7 +57,9 @@ public class CustomerController {
             )
     })
     public ResponseEntity<CustomerResponse> createCustomer(
-            @Valid @RequestBody CreateCustomerRequest request
+            @Valid
+            @RequestBody
+            CreateCustomerRequest request
     ) {
 
         Customer customer =
@@ -74,14 +77,21 @@ public class CustomerController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(
             summary = "List customers",
-            description = "Returns all registered customers."
+            description = "Returns all registered customers. Admin access only."
     )
-    @ApiResponse(
-            responseCode = "200",
-            description = "Customers returned successfully"
-    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Customers returned successfully"
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Administrator permission required"
+            )
+    })
     public ResponseEntity<List<CustomerResponse>>
     getAllCustomers() {
 
@@ -110,7 +120,8 @@ public class CustomerController {
                     description = "Customer not found"
             )
     })
-    public ResponseEntity<CustomerResponse> findCustomerById(
+    public ResponseEntity<CustomerResponse>
+    findCustomerById(
             @PathVariable Long id
     ) {
 
