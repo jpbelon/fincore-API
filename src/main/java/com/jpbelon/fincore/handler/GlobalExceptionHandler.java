@@ -1,12 +1,7 @@
 package com.jpbelon.fincore.handler;
 
 import com.jpbelon.fincore.dto.response.ErrorResponse;
-import com.jpbelon.fincore.exception.AccountNotFoundException;
-import com.jpbelon.fincore.exception.CustomerNotFoundException;
-import com.jpbelon.fincore.exception.DuplicateEmailException;
-import com.jpbelon.fincore.exception.InsufficientBalanceException;
-import com.jpbelon.fincore.exception.InvalidAmountException;
-import com.jpbelon.fincore.exception.InvalidTransferException;
+import com.jpbelon.fincore.exception.*;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -154,6 +149,24 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
+                .body(error);
+    }
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ErrorResponse>
+    handleInvalidCredentials(
+            InvalidCredentialsException exception,
+            HttpServletRequest request
+    ) {
+
+        ErrorResponse error = new ErrorResponse(
+                LocalDateTime.now(),
+                HttpStatus.UNAUTHORIZED.value(),
+                exception.getMessage(),
+                request.getRequestURI()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
                 .body(error);
     }
 }
