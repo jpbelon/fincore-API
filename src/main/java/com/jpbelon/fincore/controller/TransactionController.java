@@ -1,5 +1,6 @@
 package com.jpbelon.fincore.controller;
 
+import com.jpbelon.fincore.domain.TransactionType;
 import com.jpbelon.fincore.dto.response.TransactionResponse;
 import com.jpbelon.fincore.service.TransactionService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -12,6 +13,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -33,7 +35,7 @@ public class TransactionController {
     @GetMapping
     @Operation(
             summary = "List transactions",
-            description = "Returns transactions using pagination and sorting."
+            description = "Returns transactions using pagination, sorting and optional type filtering."
     )
     @ApiResponse(
             responseCode = "200",
@@ -41,6 +43,9 @@ public class TransactionController {
     )
     public ResponseEntity<Page<TransactionResponse>>
     getAllTransactions(
+
+            @RequestParam(required = false)
+            TransactionType type,
 
             @PageableDefault(
                     size = 10,
@@ -51,8 +56,10 @@ public class TransactionController {
     ) {
 
         Page<TransactionResponse> transactions =
-                transactionService
-                        .getAllTransactions(pageable);
+                transactionService.getAllTransactions(
+                        type,
+                        pageable
+                );
 
         return ResponseEntity.ok(transactions);
     }

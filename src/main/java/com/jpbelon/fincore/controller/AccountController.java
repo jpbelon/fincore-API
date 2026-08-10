@@ -1,10 +1,10 @@
 package com.jpbelon.fincore.controller;
 
 import com.jpbelon.fincore.domain.Account;
-import com.jpbelon.fincore.domain.Transaction;
 import com.jpbelon.fincore.dto.request.AmountRequest;
 import com.jpbelon.fincore.dto.request.CreateAccountRequest;
 import com.jpbelon.fincore.dto.response.AccountResponse;
+import com.jpbelon.fincore.dto.response.TransactionResponse;
 import com.jpbelon.fincore.service.AccountService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -176,26 +176,16 @@ public class AccountController {
     }
 
     @GetMapping("/{id}/transactions")
-    @Operation(
-            summary = "Get account statement",
-            description = "Returns the transaction history of a bank account."
-    )
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Account transactions returned successfully"
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "Account not found"
-            )
-    })
-    public ResponseEntity<List<Transaction>> getStatement(
+    public ResponseEntity<List<TransactionResponse>> getStatement(
             @PathVariable Long id
     ) {
 
-        List<Transaction> transactions =
-                accountService.getStatement(id);
+        List<TransactionResponse> transactions =
+                accountService
+                        .getStatement(id)
+                        .stream()
+                        .map(TransactionResponse::from)
+                        .toList();
 
         return ResponseEntity.ok(transactions);
     }

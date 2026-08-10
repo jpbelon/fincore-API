@@ -12,24 +12,16 @@ public record TransferRequest(
                 description = "Source account ID",
                 example = "1"
         )
-        @NotNull
-        @Positive
+        @NotNull(message = "Source account ID is required")
+        @Positive(message = "Source account ID must be positive")
         Long sourceAccountId,
 
-        @Schema(
-                description = "Destination account ID",
-                example = "2"
-        )
-        @NotNull
-        @Positive
+        @NotNull(message = "Destination account ID is required")
+        @Positive(message = "Destination account ID must be positive")
         Long destinationAccountId,
 
-        @Schema(
-                description = "Amount to transfer",
-                example = "300.00"
-        )
-        @NotNull
-        @Positive
+        @NotNull(message = "Amount is required")
+        @Positive(message = "Amount must be positive")
         BigDecimal amount
 
 ) {
