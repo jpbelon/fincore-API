@@ -4,6 +4,7 @@ import com.jpbelon.fincore.domain.Account;
 import com.jpbelon.fincore.domain.Customer;
 import com.jpbelon.fincore.domain.Transaction;
 import com.jpbelon.fincore.exception.AccountNotFoundException;
+import com.jpbelon.fincore.exception.ForbiddenOperationException;
 import com.jpbelon.fincore.exception.InsufficientBalanceException;
 import com.jpbelon.fincore.exception.InvalidAmountException;
 import com.jpbelon.fincore.exception.InvalidTransferException;
@@ -358,6 +359,77 @@ class TransferServiceTest {
         verifyNoInteractions(
                 accountRepository,
                 transactionRepository
+        );
+    }
+
+    @Test
+    void shouldThrowExceptionWhenSourceAccountDoesNotBelongToUser() {
+
+        // Arrange
+        Long sourceAccountId = 1L;
+        Long destinationAccountId = 2L;
+
+        BigDecimal amount =
+                new BigDecimal("300.00");
+
+        when(
+                accountRepository.findById(
+                        sourceAccountId
+                )
+        ).thenReturn(
+                Optional.of(sourceAccount)
+        );
+
+        when(
+                accountRepository.findById(
+                        destinationAccountId
+                )
+        ).thenReturn(
+                Optional.of(destinationAccount)
+        );
+
+        when(
+                sourceAccount.getCustomer()
+        ).thenReturn(customer);
+
+        when(
+                customer.getEmail()
+        ).thenReturn(
+                "maria@email.com"
+        );
+
+        // Act + Assert
+        assertThrows(
+                ForbiddenOperationException.class,
+                () ->
+                        transferService.transfer(
+                                sourceAccountId,
+                                destinationAccountId,
+                                amount,
+                                "joao@email.com"
+                        )
+        );
+
+        verify(
+                sourceAccount,
+                never()
+        ).transferTo(
+                destinationAccount,
+                amount
+        );
+
+        verify(
+                accountRepository,
+                never()
+        ).save(
+                any(Account.class)
+        );
+
+        verify(
+                transactionRepository,
+                never()
+        ).save(
+                any(Transaction.class)
         );
     }
 }
