@@ -77,9 +77,13 @@ public class Account {
         ensureNotBlocked();
         destinationAccount.ensureNotBlocked();
 
-        if (this.getId().equals(
-                destinationAccount.getId()
-        )) {
+        if (
+                this == destinationAccount ||
+                        (
+                                this.id != null &&
+                                        this.id.equals(destinationAccount.id)
+                        )
+        ) {
 
             throw new InvalidTransferException(
                     "Source and destination accounts must be different."
@@ -127,8 +131,10 @@ public class Account {
 
     private void validateAmount(BigDecimal amount) {
 
-        if (amount == null ||
-                amount.compareTo(BigDecimal.ZERO) <= 0) {
+        if (
+                amount == null ||
+                        amount.compareTo(BigDecimal.ZERO) <= 0
+        ) {
 
             throw new InvalidAmountException(
                     "Amount must be greater than zero."
