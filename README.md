@@ -58,25 +58,28 @@ FinCore implements customer and bank account management, deposits, withdrawals, 
 
 ## Architecture
 
-FinCore follows a layered architecture.
+FinCore follows a layered architecture where each layer has a specific responsibility.
 
-```text
-Client
-  |
-  v
-Controller
-  |
-  v
-Service
-  |
-  v
-Repository
-  |
-  v
-PostgreSQL
+### Architecture Diagram
+
+```mermaid
+flowchart TD
+    Client["Client / Postman / Front-end"]
+    Controller["Controller"]
+    Service["Service"]
+    Repository["Repository"]
+    Database[("PostgreSQL")]
+
+    Client -->|"HTTP Request"| Controller
+    Controller --> Service
+    Service --> Repository
+    Repository --> Database
+
+    Database --> Repository
+    Repository --> Service
+    Service --> Controller
+    Controller -->|"HTTP Response / JSON"| Client
 ```
-
-Each layer has a specific responsibility.
 
 ### Controller
 
@@ -112,9 +115,9 @@ Contains the main business entities and business rules of the banking system.
 
 ### DTO
 
-Request and response DTOs separate the HTTP API contract from internal domain entities.
+Request and response DTOs separate the external API contract from internal domain entities.
 
-The request flow can be represented as:
+The request flow is:
 
 ```text
 HTTP Request
@@ -192,32 +195,54 @@ src/main/java/com/jpbelon/fincore
 
 ---
 
-## Domain Model
+## Database Model
 
-The main domain entities are:
+FinCore uses PostgreSQL as its relational database.
 
+The main persisted entities are:
+
+* `User`
 * `Customer`
 * `Account`
 * `Transaction`
-* `User`
 
-The main banking relationship is:
+### Database Diagram
 
-```text
-Customer
-    |
-    | 1
-    |
-    | *
- Account
-    |
-    | 1
-    |
-    | *
-Transaction
+```mermaid
+erDiagram
+
+    USER {
+        Long id PK
+        String email
+        String password
+        Role role
+    }
+
+    CUSTOMER {
+        Long id PK
+        String name
+        String email
+    }
+
+    ACCOUNT {
+        Long id PK
+        String accountNumber
+        BigDecimal balance
+        boolean blocked
+        Long customerId FK
+    }
+
+    TRANSACTION {
+        Long id PK
+        TransactionType type
+        BigDecimal amount
+        LocalDateTime date
+        Long accountId FK
+    }
+
+    CUSTOMER ||--o{ ACCOUNT : owns
+    ACCOUNT ||--o{ TRANSACTION : contains
 ```
-
-A customer can own bank accounts, and an account can contain multiple transactions.
 
 ---
 
@@ -233,6 +258,8 @@ Customer
 |-- name
 `-- email
 ```
+
+A customer can own one or more bank accounts.
 
 ---
 
@@ -251,9 +278,9 @@ Account
 `-- blocked
 ```
 
-An account belongs to a customer.
+Each account belongs to a customer.
 
-The account contains business rules for:
+An account contains business rules for:
 
 * deposits
 * withdrawals
@@ -287,6 +314,8 @@ Transaction
 `-- account
 ```
 
+Each transaction belongs to an account.
+
 ---
 
 ## User
@@ -304,6 +333,10 @@ User
 Passwords are never stored as plain text.
 
 They are encoded using BCrypt through Spring Security's `PasswordEncoder`.
+
+`User` is responsible for authentication and authorization, while `Customer` represents the banking customer.
+
+The current model does not define a direct JPA relationship between `User` and `Customer`.
 
 ---
 
@@ -346,8 +379,6 @@ User saved
 
 Passwords are stored only as hashes.
 
----
-
 ### Login
 
 ```text
@@ -361,6 +392,9 @@ UserRepository
        |
        v
 PasswordEncoder.matches()
+       |
+       v
+JwtService
        |
        v
 JWT generated
@@ -442,8 +476,6 @@ What are you allowed to do?
 
 FinCore uses role-based authorization together with account ownership validation.
 
----
-
 ### ROLE_CUSTOMER
 
 A customer can:
@@ -468,8 +500,6 @@ maria@email.com
 Result:
 403 Forbidden
 ```
-
----
 
 ### ROLE_ADMIN
 
@@ -548,8 +578,6 @@ Blocked accounts cannot perform financial operations.
 | POST   | `/auth/register` | Register a new user          | Public |
 | POST   | `/auth/login`    | Authenticate and receive JWT | Public |
 
----
-
 ### Customers
 
 | Method | Endpoint          | Description         | Access        |
@@ -557,8 +585,6 @@ Blocked accounts cannot perform financial operations.
 | POST   | `/customers`      | Create a customer   | Authenticated |
 | GET    | `/customers`      | List customers      | ADMIN         |
 | GET    | `/customers/{id}` | Find customer by ID | Authenticated |
-
----
 
 ### Accounts
 
@@ -570,8 +596,6 @@ Blocked accounts cannot perform financial operations.
 | POST   | `/accounts/{id}/withdraw`     | Withdraw money                  | CUSTOMER + owner |
 | GET    | `/accounts/{id}/transactions` | Get account transaction history | CUSTOMER + owner |
 | PATCH  | `/accounts/{id}/block`        | Block an account                | ADMIN            |
-
----
 
 ### Transfers
 
@@ -589,7 +613,7 @@ Example request:
 }
 ```
 
-A successful transfer:
+A successful transfer follows this flow:
 
 ```text
 Source Account
@@ -614,8 +638,6 @@ Credit destination account
       v                  v
 TRANSFER_OUT         TRANSFER_IN
 ```
-
----
 
 ### Transactions
 
@@ -642,7 +664,7 @@ Examples of validation rules include:
 * minimum password length
 * positive transaction amounts
 
-Invalid requests return HTTP:
+Invalid requests return:
 
 ```text
 400 Bad Request
@@ -798,8 +820,6 @@ The project uses:
 
 Tests focus on important business rules rather than trying to achieve artificial 100% coverage.
 
----
-
 ### Account Domain Tests
 
 `AccountTest` verifies important domain rules such as:
@@ -808,7 +828,7 @@ Tests focus on important business rules rather than trying to achieve artificial
 * valid withdrawal
 * insufficient balance
 
-Example structure:
+The tests use the Arrange → Act → Assert pattern:
 
 ```text
 Arrange
@@ -820,8 +840,6 @@ Act
 Assert
 ```
 
----
-
 ### Customer Service Tests
 
 `CustomerServiceTest` verifies scenarios such as:
@@ -830,8 +848,6 @@ Assert
 * duplicate email
 * finding customer by ID
 * customer not found
-
----
 
 ### Account Service Tests
 
@@ -844,8 +860,6 @@ Assert
 * transaction registration
 * account ownership
 * account blocking
-
----
 
 ### Transfer Service Tests
 
